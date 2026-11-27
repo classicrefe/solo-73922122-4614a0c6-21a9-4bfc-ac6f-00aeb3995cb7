@@ -135,6 +135,33 @@ a.ref-missing { color: var(--danger); background: #ffe3e3; }
   0%, 100% { background: transparent; }
   25% { background: #fff1a8; }
 }
+
+/* —— 校样圈选 —— */
+mark.circle {
+  background: rgba(255, 214, 0, 0.45);
+  outline: 1.5px solid #e5a800;
+  outline-offset: 1px;
+  border-radius: 2px;
+  color: inherit;
+  padding: 0 1px;
+}
+.anchor-msg {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  border: 1px solid #c4c4cc;
+  background: #f6f6f8;
+  color: #444;
+}
+.anchor-msg.anchor-info { border-color: #b8d4f5; background: #eef5ff; color: #1a4f8f; }
+.anchor-msg.anchor-warn { border-color: #e0b341; background: #fff7e0; color: #8a6110; }
+.anchor-msg.anchor-error { border-color: var(--danger); background: #fff0f0; color: var(--danger); }
+.ed-row.ed-target { animation: row-flash 1.4s ease; }
+@keyframes row-flash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(26, 95, 180, 0); border-color: #d5d5da; }
+  25% { box-shadow: 0 0 0 2px rgba(26, 95, 180, 0.55); border-color: var(--accent); }
+}
 .empty { text-align: center; color: #888; padding: 40px 0; }
 
 /* —— 隐藏测量宿主 —— */

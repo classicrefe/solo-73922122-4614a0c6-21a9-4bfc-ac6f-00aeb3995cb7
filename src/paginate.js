@@ -5,7 +5,34 @@ export const MAX_ENTRIES = 40;
 export const MAX_ITERATIONS = 24;
 
 // 引用语法：[[编号]]，编号内允许空白，如 [[ 7 ]]
-const REF_RE = /\[\[\s*([^\[\]\s]+)\s*\]\]/g;
+export const REF_RE = /\[\[\s*([^\[\]\s]+)\s*\]\]/g;
+
+// 正文中的全部引用标记区间（基于原始正文偏移，[start, end) 含括号与原有空格）
+export function refRanges(text) {
+  const out = [];
+  for (const m of text.matchAll(REF_RE)) {
+    out.push({ start: m.index, end: m.index + m[0].length, target: m[1], raw: m[0] });
+  }
+  return out;
+}
+
+// 把校样选区（基于原始正文的 [start, end) 偏移）扩展为“原子选区”：
+// 只要选区与某个 [[编号]] 标记有任何字符重叠（含标记内的空格），
+// 就把边界扩展到该标记的整段范围（含原有空格）。纯函数，便于单元测试。
+export function expandSelectionToAtoms(text, start, end) {
+  const len = text.length;
+  start = Math.max(0, Math.min(start, len));
+  end = Math.max(0, Math.min(end, len));
+  if (end < start) [start, end] = [end, start];
+  for (const r of refRanges(text)) {
+    // 区间相交（仅端点相接不算重叠）
+    if (start < r.end && end > r.start) {
+      start = Math.min(start, r.start);
+      end = Math.max(end, r.end);
+    }
+  }
+  return { start, end };
+}
 
 export function extractRefs(text) {
   const refs = [];
@@ -45,9 +72,9 @@ export function renderBodyHtml(text, pageOf) {
 
 export function renderEntryHtml(entry, pageOf) {
   return (
-    `<div class="entry" data-entry-id="${escapeHtml(entry.id)}">` +
+    `<div class="entry" data-entry-id="${escapeHtml(entry.id)}" data-uid="${escapeHtml(entry.uid ?? '')}">` +
     `<span class="entry-no">${escapeHtml(entry.id)}.</span>` +
-    renderBodyHtml(entry.text, pageOf) +
+    `<span class="entry-body">${renderBodyHtml(entry.text, pageOf)}</span>` +
     `</div>`
   );
 }

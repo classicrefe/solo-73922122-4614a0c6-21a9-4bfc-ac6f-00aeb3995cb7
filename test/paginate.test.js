@@ -6,6 +6,8 @@ import {
   renderEntryHtml,
   packEntries,
   computePagination,
+  expandSelectionToAtoms,
+  refRanges,
   MAX_ITERATIONS,
 } from '../src/paginate.js';
 
@@ -174,4 +176,54 @@ test('编号重复：指出问题并禁止打印', () => {
   const r = computePagination({ entries, measureAll, capacity: 100, gap: 0 });
   assert.equal(r.canPrint, false);
   assert.ok(r.problems.some((p) => p.type === 'duplicate-id'));
+});
+
+// —— 圈选锚点：引用原子扩展 ——
+test('refRanges 返回引用标记的完整区间（含括号与原有空格）', () => {
+  const text = '参见[[ 7 ]]与[[12]]。';
+  const ranges = refRanges(text);
+  assert.equal(ranges.length, 2);
+  assert.deepEqual(
+    { start: ranges[0].start, end: ranges[0].end, raw: ranges[0].raw },
+    { start: 2, end: 9, raw: '[[ 7 ]]' },
+  );
+  assert.equal(text.slice(ranges[0].start, ranges[0].end), '[[ 7 ]]');
+  assert.equal(text.slice(ranges[1].start, ranges[1].end), '[[12]]');
+});
+
+test('圈到引用任一字符即选中整个 [[编号]] 标记（含原有空格）', () => {
+  const text = '参见[[ 7 ]]结尾';
+  // 标记区间 [2, 9)
+  // 只圈中标记内的一个字符（编号“7”附近）
+  assert.deepEqual(expandSelectionToAtoms(text, 4, 5), { start: 2, end: 9 });
+  // 从标记内部圈到标记外的正文
+  assert.deepEqual(expandSelectionToAtoms(text, 4, 11), { start: 2, end: 11 });
+  // 从正文圈进标记
+  assert.deepEqual(expandSelectionToAtoms(text, 0, 3), { start: 0, end: 9 });
+  // 选区恰好覆盖整个标记
+  assert.deepEqual(expandSelectionToAtoms(text, 2, 9), { start: 2, end: 9 });
+});
+
+test('选区仅与引用端点相接时不扩展（严格重叠）', () => {
+  const text = '字[[1]]字'; // 标记 [1, 6)
+  assert.deepEqual(expandSelectionToAtoms(text, 0, 1), { start: 0, end: 1 });
+  assert.deepEqual(expandSelectionToAtoms(text, 6, 7), { start: 6, end: 7 });
+  // 反向选区也能归一化
+  assert.deepEqual(expandSelectionToAtoms(text, 5, 2), { start: 1, end: 6 });
+});
+
+test('同一标记被多次圈选、多个引用同时命中时全部扩展', () => {
+  const text = '[[1]]中[[22]]'; // 标记 [0,5) 与 [6,12)
+  // 圈住中间正文并蹭到两个引用各一个字符
+  assert.deepEqual(expandSelectionToAtoms(text, 4, 9), { start: 0, end: 12 });
+  // 无引用的普通选区原样返回
+  assert.deepEqual(expandSelectionToAtoms(text, 5, 6), { start: 5, end: 6 });
+});
+
+test('正文换行（\\n）不参与引用切分，引用区间仍按原始文本偏移', () => {
+  const text = '第一行\n参见[[3]]。\n末行';
+  const ranges = refRanges(text);
+  assert.equal(ranges[0].start, text.indexOf('[[3]]'));
+  const { start, end } = expandSelectionToAtoms(text, ranges[0].start + 2, ranges[0].start + 3);
+  assert.equal(text.slice(start, end), '[[3]]');
 });

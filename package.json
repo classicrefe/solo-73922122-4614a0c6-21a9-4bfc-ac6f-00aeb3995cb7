@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
     "test:e2e": "node scripts/e2e.mjs",
+    "test:e2e:anchor": "node scripts/e2e-anchor.mjs",
     "demo:digit-width": "node scripts/demo-digit-width.mjs"
   },
   "devDependencies": {

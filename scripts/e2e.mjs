@@ -39,8 +39,12 @@ const server = null; // 服务由外部启动
 
 try {
   await waitForServer(BASE);
+  // 受 cgroup pids.max 限制的环境可设 LOW_PIDS=1，用单进程模式收敛线程数
+  const launchArgs = process.env.LOW_PIDS
+    ? ['--no-sandbox', '--disable-gpu', '--single-process', '--no-zygote', '--disable-dev-shm-usage']
+    : ['--no-sandbox', '--font-render-hinting=none'];
   const browser = await chromium.launch({
-    args: ['--no-sandbox', '--font-render-hinting=none'],
+    args: launchArgs,
   });
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   page.on('dialog', (d) => d.accept());

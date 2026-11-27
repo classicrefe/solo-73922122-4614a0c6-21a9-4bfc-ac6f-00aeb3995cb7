@@ -13,7 +13,11 @@ function check(name, cond, detail = '') {
   if (!cond) failures++;
 }
 
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const browser = await chromium.launch({
+  args: process.env.LOW_PIDS
+    ? ['--no-sandbox', '--disable-gpu', '--single-process', '--no-zygote', '--disable-dev-shm-usage']
+    : ['--no-sandbox'],
+});
 const page = await browser.newPage();
 await page.goto(BASE, { waitUntil: 'networkidle' });
 
