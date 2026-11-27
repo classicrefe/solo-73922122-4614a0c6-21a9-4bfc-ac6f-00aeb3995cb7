@@ -1,0 +1,170 @@
+:root {
+  --page-w: 210mm;
+  --page-h: 297mm;
+  --pad-x: 18mm;
+  --pad-top: 16mm;
+  --pad-bottom: 22mm;
+  --entry-gap: 5mm;
+  --ink: #1c1c1e;
+  --accent: #1a5fb4;
+  --danger: #c01c28;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #e9e9ec;
+  color: var(--ink);
+}
+
+/* —— 顶栏 —— */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid #d5d5da;
+  padding: 10px 16px;
+}
+.app-header h1 { font-size: 16px; margin: 0 0 8px; }
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toolbar .spacer { flex: 1; }
+button {
+  font: inherit;
+  padding: 5px 12px;
+  border: 1px solid #c4c4cc;
+  border-radius: 6px;
+  background: #f6f6f8;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #ececf1; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover:not(:disabled) { background: #155099; }
+.counter, .status { color: #666; font-size: 13px; }
+
+.problems {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--danger);
+  background: #fff0f0;
+  color: var(--danger);
+  border-radius: 6px;
+  font-size: 13px;
+}
+.problems ul { margin: 4px 0 0; padding-left: 20px; }
+
+/* —— 布局 —— */
+.layout { display: flex; align-items: flex-start; gap: 16px; padding: 16px; }
+.proof-col { flex: 1; min-width: 0; }
+.editor {
+  width: 380px;
+  flex: 0 0 380px;
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  position: sticky;
+  top: 76px;
+}
+.ed-row {
+  background: #fff;
+  border: 1px solid #d5d5da;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+.ed-row.ed-bad { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.ed-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ed-id {
+  width: 64px;
+  font: inherit;
+  padding: 3px 6px;
+  border: 1px solid #c4c4cc;
+  border-radius: 4px;
+}
+.ed-flag { color: var(--danger); font-size: 12px; }
+.ed-del { margin-left: auto; padding: 2px 8px; font-size: 12px; }
+.ed-text {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  border: 1px solid #c4c4cc;
+  border-radius: 4px;
+  padding: 6px;
+  resize: vertical;
+}
+
+/* —— 校样页面 —— */
+.proof { flex: 1; min-width: 0; padding-bottom: 40px; }
+.page {
+  width: var(--page-w);
+  height: var(--page-h);
+  margin: 0 auto 8mm;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  position: relative;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+}
+.content {
+  height: calc(var(--page-h) - var(--pad-top) - var(--pad-bottom));
+}
+.page.page-overflow { outline: 3px solid var(--danger); }
+.entry {
+  margin: 0 0 var(--entry-gap);
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-size: 10.5pt;
+  line-height: 1.75;
+  text-align: justify;
+  overflow-wrap: break-word;
+}
+.entry-no { font-weight: 700; margin-right: 0.4em; }
+.page-no {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8mm;
+  text-align: center;
+  font-size: 9pt;
+  color: #555;
+}
+a.ref { color: var(--accent); text-decoration: underline; cursor: pointer; }
+a.ref-missing { color: var(--danger); background: #ffe3e3; }
+.flash { animation: ref-flash 1.2s ease; }
+@keyframes ref-flash {
+  0%, 100% { background: transparent; }
+  25% { background: #fff1a8; }
+}
+.empty { text-align: center; color: #888; padding: 40px 0; }
+
+/* —— 隐藏测量宿主 —— */
+.measure-host {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.measure-host .page { margin: 0; box-shadow: none; }
+.measure-host .entry { margin-bottom: 0; }
+
+/* —— 打印 —— */
+.print-blocked-notice { display: none; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .no-print, .app-header, .editor, .measure-host { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .proof { padding: 0; }
+  .page {
+    margin: 0;
+    box-shadow: none;
+    outline: none;
+    break-after: page;
+    overflow: hidden;
+  }
+  .page:last-child { break-after: auto; }
+  body.print-paused .proof { display: none !important; }
+  body.print-paused .print-blocked-notice { display: block; padding: 30mm 22mm; }
+}

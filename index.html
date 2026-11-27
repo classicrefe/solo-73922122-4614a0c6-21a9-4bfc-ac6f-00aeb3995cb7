@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>图录校样 · A4 分页</title>
+  </head>
+  <body>
+    <header class="app-header no-print">
+      <h1>图录校样</h1>
+      <div class="toolbar">
+        <button id="btnAdd" type="button">添加条目</button>
+        <button id="btnSample" type="button">载入示例</button>
+        <button id="btnClear" type="button">清空</button>
+        <span id="counter" class="counter"></span>
+        <span class="spacer"></span>
+        <span id="status" class="status"></span>
+        <button id="btnPrint" type="button" class="primary">打印校样</button>
+      </div>
+    </header>
+    <main class="layout">
+      <aside id="editor" class="editor no-print"></aside>
+      <div class="proof-col">
+        <div id="problems" class="problems no-print" hidden></div>
+        <section id="proof" class="proof"></section>
+      </div>
+    </main>
+    <div class="print-blocked-notice">
+      <h1>打印已暂停</h1>
+      <p>稿件存在问题（引用目标缺失，或条目超出一页容量），请在屏幕上修正后再打印。</p>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

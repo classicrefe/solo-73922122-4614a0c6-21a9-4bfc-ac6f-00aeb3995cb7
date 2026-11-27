@@ -1,0 +1,18 @@
+{
+  "name": "catalog-proof",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node scripts/e2e.mjs",
+    "demo:digit-width": "node scripts/demo-digit-width.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1",
+    "vite": "^5.4.11"
+  }
+}
